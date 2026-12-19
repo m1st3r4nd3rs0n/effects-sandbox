@@ -1,0 +1,84 @@
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/sg.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/gm-400.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--pane:#1a1c21;--well:#111317;--line:#31343c;--text:#f1f0ec;--dim:#a6a8b0;--hue:#ff8a3d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:#0c0d10;color:var(--text);font:400 14px/1.45 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+#stage{position:fixed;inset:0;touch-action:none;overflow:hidden}
+#message{position:fixed;inset:50% auto auto 50%;translate:-50% -50%;max-width:38ch;padding:16px 20px;border-radius:12px;background:var(--pane);text-align:center}
+
+.pane{position:fixed;top:14px;bottom:14px;background:var(--pane);border-radius:16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;transition:translate .3s cubic-bezier(.3,.8,.3,1),visibility .3s}
+#rail{left:14px;width:212px;padding:18px 10px 16px}
+#rail h1{font-size:14px;font-weight:600;padding:0 10px 6px}
+#rail h3{font-size:12.5px;font-weight:400;color:var(--dim);padding:13px 10px 1px}
+#rail button{display:block;width:100%;padding:2px 10px;border:0;border-radius:8px;background:none;text-align:left;font-size:21px;line-height:1.27;letter-spacing:-.025em;font-weight:500;color:var(--dim);cursor:pointer;transition:color .15s,font-weight .2s}
+#rail button:hover{color:var(--text)}
+#rail button[aria-current=true]{color:var(--hue);font-weight:800}
+
+#panel{right:14px;width:292px;display:flex;flex-direction:column;bottom:auto;max-height:calc(100dvh - 28px)}
+#panel header{padding:18px 18px 10px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px}
+#panel h2{font-size:21px;line-height:1.15;font-weight:800;letter-spacing:-.025em}
+#stack{font:400 12px "Geist Mono",monospace;color:var(--dim)}
+#blurb{grid-column:1/-1;color:var(--dim)}
+#controls{padding:4px 18px 8px}
+.row{display:grid;grid-template-columns:98px 1fr 38px;align-items:center;gap:10px;min-height:29px}
+.row label{color:var(--dim);font-size:13px}
+.row output{font:400 12px "Geist Mono",monospace;text-align:right;font-variant-numeric:tabular-nums}
+.row.wide{grid-template-columns:98px 1fr}
+.row.wide>:last-child{justify-self:end}
+.row select,.row input[type=text]{width:100%;height:28px;padding:0 9px;background:var(--well);border:1px solid var(--line);border-radius:7px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:22px;background:none;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--hue) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--hue) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--text)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--text)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:34px;height:20px;border-radius:20px;background:var(--line);cursor:pointer;position:relative;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;inset:3px auto auto 3px;width:14px;height:14px;border-radius:50%;background:var(--text);transition:translate .15s}
+input[type=checkbox]:checked{background:var(--hue)}
+input[type=checkbox]:checked::after{translate:14px}
+input[type=color]{width:46px;height:24px;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid rgb(255 255 255/.2);border-radius:7px}
+
+.actions{display:flex;gap:8px;padding:0 18px 8px}
+.actions button,#sheet button,#show{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer}
+.actions button:hover,#sheet button:hover{border-color:var(--dim)}
+button.main,#sheet button.main{background:var(--text);border-color:var(--text);color:#16181c;font-weight:600}
+button.main:hover{background:#fff}
+#panel footer{display:flex;justify-content:space-between;padding:4px 18px 16px}
+#panel footer button{border:0;background:none;padding:4px 0;color:var(--dim);font-size:13px;cursor:pointer}
+#panel footer button:hover{color:var(--text)}
+#show{position:fixed;right:14px;top:14px;background:var(--pane);opacity:0;transition:opacity .2s}
+body.awake #show,#show:focus-visible{opacity:1}
+body.bare #rail{translate:calc(-100% - 20px);visibility:hidden}
+body.bare #panel{translate:calc(100% + 20px);visibility:hidden}
+
+#sheet{margin:auto;width:min(780px,calc(100vw - 28px));max-height:min(640px,calc(100dvh - 28px));padding:20px;border:0;border-radius:18px;background:var(--pane);color:var(--text)}
+#sheet[open]{display:flex;flex-direction:column;gap:14px}
+#sheet::backdrop{background:rgb(0 0 0/.45)}
+.top,.bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h2{font-size:21px;font-weight:800;letter-spacing:-.025em;margin-right:8px}
+.tabs{display:flex;gap:4px;flex:1}
+#sheet .top button,#sheet .bottom button{flex:none}
+#sheet .tabs button{border-color:transparent;color:var(--dim);padding:6px 10px}
+#sheet .tabs button[aria-selected=true]{background:var(--well);color:var(--text)}
+.bottom{justify-content:flex-end}
+#note{color:var(--dim);max-width:68ch}
+#sheet pre{flex:1;min-height:120px;overflow:auto;padding:16px;border-radius:12px;background:var(--well);font:400 12.5px/1.6 "Geist Mono",monospace;tab-size:2}
+#sheet code{font:inherit}
+
+@media(max-width:820px){
+  #rail{inset:0 0 auto;width:auto;border-radius:0;padding:8px 6px;overflow-x:auto;scrollbar-width:none}
+  #rail h1,#rail h3{display:none}
+  #list,#list>div{display:flex}
+  #rail button{width:auto;white-space:nowrap;font-size:18px;padding:5px 10px}
+  #panel{inset:auto 8px 8px;width:auto;max-height:42dvh}
+  #panel header{padding-top:14px}
+  input[type=range]{height:30px}.row{min-height:36px}
+  body.bare #rail{translate:0 -110%}body.bare #panel{translate:0 110%}
+  #show{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
